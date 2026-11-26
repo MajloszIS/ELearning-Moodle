@@ -7,27 +7,22 @@ namespace ELearning.Controllers
     {
         private static List<Subject> subjects = new List<Subject>
         {
-            new Subject { 
-                Id = 1, 
+            new Subject {  
                 Name = "Aplikacje webowe w ASP MVC", 
                 Code = "AW-MVC", 
                 Description = "Kontrolery, widoki, modele, Entity Framework Core." 
             },
-            new Subject { 
-                Id = 2, 
+            new Subject {
                 Name = "Programowanie w JavaScript", 
                 Code = "PAJS",
                 Description = "Node.js, Express, REST API oraz Vue." 
             },
             new Subject { 
-                Id = 3, 
                 Name = "Bazy danych", 
                 Code = "BD", 
                 Description = "Model relacyjny, SQL, normalizacja." 
             }
         };
-
-        private static int nextId = 4;
 
         // GET: /Subjects
         public IActionResult Index()
@@ -36,7 +31,7 @@ namespace ELearning.Controllers
         }
 
         // GET: /Subjects/Details/5
-        public IActionResult Details(int id)
+        public IActionResult Details(Guid id)
         {
             Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
             if (subject == null)
@@ -63,8 +58,6 @@ namespace ELearning.Controllers
                 return View(subject);
             }
 
-            subject.Id = nextId;
-            nextId++;
             subject.CreatedAt = DateTime.Now;
             subjects.Add(subject);
 
@@ -73,7 +66,7 @@ namespace ELearning.Controllers
         }
 
         // GET: /Subjects/Edit/5
-        public IActionResult Edit(int id)
+        public IActionResult Edit(Guid id)
         {
             Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
             if (subject == null)
@@ -87,7 +80,7 @@ namespace ELearning.Controllers
         // POST: /Subjects/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, Subject subject)
+        public IActionResult Edit(Guid id, Subject subject)
         {
             if (!ModelState.IsValid)
             {
@@ -109,7 +102,7 @@ namespace ELearning.Controllers
         }
 
         // GET: /Subjects/Delete/5
-        public IActionResult Delete(int id)
+        public IActionResult Delete(Guid id)
         {
             Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
             if (subject == null)
@@ -123,7 +116,7 @@ namespace ELearning.Controllers
         // POST: /Subjects/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public IActionResult DeleteConfirmed(Guid id)
         {
             Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
             if (subject == null)

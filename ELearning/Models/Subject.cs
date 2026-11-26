@@ -4,7 +4,7 @@ namespace ELearning.Models
 {
     public class Subject
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required(ErrorMessage = "Nazwa jest wymagana")]
         [StringLength(150, MinimumLength = 3, ErrorMessage = "Nazwa musi mieć od 3 do 150 znaków")]
@@ -23,5 +23,11 @@ namespace ELearning.Models
 
         [Display(Name = "Utworzono")]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public ICollection<ClassSession> ClassSessions { get; set; } = new List<ClassSession>();
+
+        public ICollection<Teacher> Teachers { get; set; } = new List<Teacher>();
+
+        public ICollection<Student> Students { get; set; } = new List<Student>();
     }
 }
