@@ -1,39 +1,32 @@
+using ELearning.Data;
 using ELearning.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ELearning.Controllers
 {
+    [Authorize]
     public class SubjectsController : Controller
     {
-        private static List<Subject> subjects = new List<Subject>
+        private readonly AppDbContext _context;
+
+        public SubjectsController(AppDbContext context)
         {
-            new Subject {  
-                Name = "Aplikacje webowe w ASP MVC", 
-                Code = "AW-MVC", 
-                Description = "Kontrolery, widoki, modele, Entity Framework Core." 
-            },
-            new Subject {
-                Name = "Programowanie w JavaScript", 
-                Code = "PAJS",
-                Description = "Node.js, Express, REST API oraz Vue." 
-            },
-            new Subject { 
-                Name = "Bazy danych", 
-                Code = "BD", 
-                Description = "Model relacyjny, SQL, normalizacja." 
-            }
-        };
+            _context = context;
+        }
 
         // GET: /Subjects
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            List<Subject> subjects = await _context.Subjects.ToListAsync();
             return View(subjects);
         }
 
-        // GET: /Subjects/Details/5
-        public IActionResult Details(Guid id)
+        // GET: /Subjects/Details/{id}
+        public async Task<IActionResult> Details(Guid id)
         {
-            Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
+            Subject? subject = await _context.Subjects.FindAsync(id);
             if (subject == null)
             {
                 return NotFound();
@@ -51,7 +44,7 @@ namespace ELearning.Controllers
         // POST: /Subjects/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Subject subject)
+        public async Task<IActionResult> Create(Subject subject)
         {
             if (!ModelState.IsValid)
             {
@@ -59,16 +52,17 @@ namespace ELearning.Controllers
             }
 
             subject.CreatedAt = DateTime.Now;
-            subjects.Add(subject);
+            _context.Subjects.Add(subject);
+            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Dodano przedmiot.";
             return RedirectToAction("Index");
         }
 
-        // GET: /Subjects/Edit/5
-        public IActionResult Edit(Guid id)
+        // GET: /Subjects/Edit/{id}
+        public async Task<IActionResult> Edit(Guid id)
         {
-            Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
+            Subject? subject = await _context.Subjects.FindAsync(id);
             if (subject == null)
             {
                 return NotFound();
@@ -77,17 +71,17 @@ namespace ELearning.Controllers
             return View(subject);
         }
 
-        // POST: /Subjects/Edit/5
+        // POST: /Subjects/Edit/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Guid id, Subject subject)
+        public async Task<IActionResult> Edit(Guid id, Subject subject)
         {
             if (!ModelState.IsValid)
             {
                 return View(subject);
             }
 
-            Subject? existing = subjects.FirstOrDefault(s => s.Id == id);
+            Subject? existing = await _context.Subjects.FindAsync(id);
             if (existing == null)
             {
                 return NotFound();
@@ -96,15 +90,16 @@ namespace ELearning.Controllers
             existing.Name = subject.Name;
             existing.Code = subject.Code;
             existing.Description = subject.Description;
+            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Zapisano zmiany.";
             return RedirectToAction("Details", new { id = id });
         }
 
-        // GET: /Subjects/Delete/5
-        public IActionResult Delete(Guid id)
+        // GET: /Subjects/Delete/{id}
+        public async Task<IActionResult> Delete(Guid id)
         {
-            Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
+            Subject? subject = await _context.Subjects.FindAsync(id);
             if (subject == null)
             {
                 return NotFound();
@@ -113,18 +108,19 @@ namespace ELearning.Controllers
             return View(subject);
         }
 
-        // POST: /Subjects/Delete/5
+        // POST: /Subjects/Delete/{id}
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(Guid id)
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            Subject? subject = subjects.FirstOrDefault(s => s.Id == id);
+            Subject? subject = await _context.Subjects.FindAsync(id);
             if (subject == null)
             {
                 return NotFound();
             }
 
-            subjects.Remove(subject);
+            _context.Subjects.Remove(subject);
+            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Usunięto przedmiot.";
             return RedirectToAction("Index");

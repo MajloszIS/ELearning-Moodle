@@ -7,8 +7,9 @@ Nauczyciele definiują przedmioty i zajęcia oraz dodają do nich dokumenty. Stu
 ## Technologie
 
 - ASP.NET Core MVC (.NET 10)
+- Entity Framework Core + SQL Server 2022 (w Dockerze)
+- ASP.NET Core Identity (konta, logowanie, role)
 - Bootstrap 5
-- planowane: Entity Framework Core + SQL Server, ASP.NET Core Identity
 
 ## Wstępne założenia
 
@@ -23,10 +24,25 @@ Nauczyciele definiują przedmioty i zajęcia oraz dodają do nich dokumenty. Stu
 
 ## Uruchomienie
 
-Otwórz `ELearning.slnx` w Visual Studio i uruchom projekt (F5) albo w terminalu:
+Wymagane: .NET 10 SDK i Docker Desktop.
 
-```bash
-dotnet run --project ELearning
-```
+1. Skopiuj `.env.example` jako `.env` i ustaw `DB_PASSWORD` — hasło do bazy w Dockerze (plik `.env` nie trafia do repozytorium).
+2. Uruchom bazę danych:
 
-Lista przedmiotów: `/Subjects`.
+   ```bash
+   docker compose up -d
+   ```
+
+3. Ustaw connection string w User Secrets (w Visual Studio: PPM na projekt → *Manage User Secrets*, albo w terminalu w folderze `ELearning/ELearning`):
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=ELearning;User Id=sa;Password=<DB_PASSWORD>;TrustServerCertificate=True;MultipleActiveResultSets=true"
+   ```
+
+4. Uruchom aplikację w Visual Studio (F5) albo w terminalu:
+
+   ```bash
+   dotnet run --project ELearning
+   ```
+
+Przy starcie aplikacja sama tworzy tabele (migracje). Baza jest pusta — role, konta i przedmioty trzeba dodać samodzielnie.
