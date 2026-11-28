@@ -1,12 +1,11 @@
 ﻿@model ClassSessionDto
 @{
     ViewData["Title"] = "Nowe zajęcia";
-    bool hasSubjects = ViewBag.HasSubjects is bool value && value;
 }
 
 <h1 class="h3 mb-4">Nowe zajęcia</h1>
 
-@if (!hasSubjects)
+@if (ViewBag.HasSubjects is not true)
 {
     <div class="alert alert-warning">
         W bazie nie ma jeszcze żadnych przedmiotów. Dodaj najpierw co najmniej jeden przedmiot, aby móc przypisać do niego zajęcia.
