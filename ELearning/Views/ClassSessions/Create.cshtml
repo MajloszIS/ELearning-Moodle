@@ -1,0 +1,54 @@
+﻿@model ClassSessionDto
+@{
+    ViewData["Title"] = "Nowe zajęcia";
+}
+
+<h1 class="h3 mb-4">Nowe zajęcia</h1>
+
+@if (ViewBag.HasSubjects is not true)
+{
+    <div class="alert alert-warning">
+        W bazie nie ma jeszcze żadnych przedmiotów. Dodaj najpierw co najmniej jeden przedmiot, aby móc przypisać do niego zajęcia.
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="SubjectId" class="form-label"></label>
+                <select asp-for="SubjectId" asp-items="@(ViewBag.Subjects as SelectList)" class="form-select">
+                    <option value="">-- Wybierz przedmiot --</option>
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control" type="date" />
+                <span asp-validation-for="Date" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Dodaj</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
