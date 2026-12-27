@@ -1,11 +1,15 @@
 @model List<Subject>
 @{
     ViewData["Title"] = "Przedmioty";
+    bool canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Teacher);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Przedmioty</h1>
-    <a asp-action="Create" class="btn btn-primary">+ Dodaj przedmiot</a>
+    @if (User.IsInRole(AppRoles.Teacher))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Dodaj przedmiot</a>
+    }
 </div>
 
 @if (TempData["Success"] != null)
@@ -18,7 +22,7 @@
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Brak przedmiotów. Dodaj pierwszy przedmiot.</div>
+    <div class="alert alert-info">Brak przedmiotów.</div>
 }
 else
 {
@@ -39,8 +43,11 @@ else
                     </div>
                     <div class="card-footer bg-transparent d-flex gap-2">
                         <a asp-action="Details" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-primary">Szczegóły</a>
-                        <a asp-action="Edit" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-secondary">Edytuj</a>
-                        <a asp-action="Delete" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-danger ms-auto">Usuń</a>
+                        @if (canManage)
+                        {
+                            <a asp-action="Edit" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-secondary">Edytuj</a>
+                            <a asp-action="Delete" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-danger ms-auto">Usuń</a>
+                        }
                     </div>
                 </div>
             </div>

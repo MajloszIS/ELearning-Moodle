@@ -34,8 +34,6 @@ namespace ELearning.Controllers
                 return View(model);
             }
 
-            // Porównuje hasło z hashem w bazie i ustawia ciasteczko logowania.
-            // UserName = e-mail, dlatego podajemy e-mail jako login.
             var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
 
             if (result.Succeeded)

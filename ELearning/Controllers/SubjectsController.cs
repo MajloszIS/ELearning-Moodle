@@ -1,33 +1,46 @@
-using ELearning.Data;
+using ELearning.DTOs;
 using ELearning.Models;
+using ELearning.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ELearning.Controllers
 {
-    [Authorize]
-    public class SubjectsController : Controller
+    public class SubjectsController : BaseController
     {
-        private readonly AppDbContext _context;
+        private readonly ISubjectService _subjectService;
 
-        public SubjectsController(AppDbContext context)
+        public SubjectsController(ISubjectService subjectService)
         {
-            _context = context;
+            _subjectService = subjectService;
         }
 
         // GET: /Subjects
         public async Task<IActionResult> Index()
         {
-            List<Subject> subjects = await _context.Subjects.ToListAsync();
+            List<Subject> subjects;
+
+            if (IsAdmin)
+            {
+                subjects = await _subjectService.GetAllAsync();
+            }
+            else if (IsTeacher)
+            {
+                subjects = await _subjectService.GetByTeacherAsync(UserId);
+            }
+            else
+            {
+                subjects = await _subjectService.GetByStudentAsync(UserId);
+            }
+
             return View(subjects);
         }
 
         // GET: /Subjects/Details/{id}
         public async Task<IActionResult> Details(Guid id)
         {
-            Subject? subject = await _context.Subjects.FindAsync(id);
-            if (subject == null)
+            Subject? subject = await _subjectService.GetByIdAsync(id);
+            if (subject == null || !await _subjectService.CanViewAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
             }
@@ -36,71 +49,84 @@ namespace ELearning.Controllers
         }
 
         // GET: /Subjects/Create
+        [Authorize(Roles = AppRoles.Teacher)]
         public IActionResult Create()
         {
-            return View();
+            return View(new SubjectDto());
         }
 
         // POST: /Subjects/Create
         [HttpPost]
+        [Authorize(Roles = AppRoles.Teacher)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Subject subject)
+        public async Task<IActionResult> Create(SubjectDto dto)
         {
             if (!ModelState.IsValid)
             {
-                return View(subject);
+                return View(dto);
             }
 
-            subject.CreatedAt = DateTime.Now;
-            _context.Subjects.Add(subject);
-            await _context.SaveChangesAsync();
+            bool created = await _subjectService.CreateAsync(dto, UserId);
+            if (!created)
+            {
+                return Forbid();
+            }
 
             TempData["Success"] = "Dodano przedmiot.";
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: /Subjects/Edit/{id}
+        [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Teacher)]
         public async Task<IActionResult> Edit(Guid id)
         {
-            Subject? subject = await _context.Subjects.FindAsync(id);
-            if (subject == null)
+            Subject? subject = await _subjectService.GetByIdAsync(id);
+            if (subject == null || !await _subjectService.CanEditAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
             }
 
-            return View(subject);
+            SubjectDto dto = new SubjectDto
+            {
+                Id = subject.Id,
+                Name = subject.Name,
+                Code = subject.Code,
+                Description = subject.Description
+            };
+
+            return View(dto);
         }
 
         // POST: /Subjects/Edit/{id}
         [HttpPost]
+        [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Teacher)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, Subject subject)
+        public async Task<IActionResult> Edit(Guid id, SubjectDto dto)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(subject);
-            }
-
-            Subject? existing = await _context.Subjects.FindAsync(id);
-            if (existing == null)
+            Subject? subject = await _subjectService.GetByIdAsync(id);
+            if (subject == null || !await _subjectService.CanEditAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
             }
 
-            existing.Name = subject.Name;
-            existing.Code = subject.Code;
-            existing.Description = subject.Description;
-            await _context.SaveChangesAsync();
+            if (!ModelState.IsValid)
+            {
+                dto.Id = id;
+                return View(dto);
+            }
+
+            await _subjectService.UpdateAsync(id, dto);
 
             TempData["Success"] = "Zapisano zmiany.";
-            return RedirectToAction("Details", new { id = id });
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // GET: /Subjects/Delete/{id}
+        [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Teacher)]
         public async Task<IActionResult> Delete(Guid id)
         {
-            Subject? subject = await _context.Subjects.FindAsync(id);
-            if (subject == null)
+            Subject? subject = await _subjectService.GetByIdAsync(id);
+            if (subject == null || !await _subjectService.CanEditAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
             }
@@ -110,20 +136,20 @@ namespace ELearning.Controllers
 
         // POST: /Subjects/Delete/{id}
         [HttpPost, ActionName("Delete")]
+        [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Teacher)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            Subject? subject = await _context.Subjects.FindAsync(id);
-            if (subject == null)
+            Subject? subject = await _subjectService.GetByIdAsync(id);
+            if (subject == null || !await _subjectService.CanEditAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
             }
 
-            _context.Subjects.Remove(subject);
-            await _context.SaveChangesAsync();
+            await _subjectService.DeleteAsync(id);
 
             TempData["Success"] = "Usunięto przedmiot.";
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
     }
 }

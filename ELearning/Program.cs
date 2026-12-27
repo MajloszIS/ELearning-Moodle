@@ -1,5 +1,6 @@
 using ELearning.Data;
 using ELearning.Models;
+using ELearning.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddScoped<ISubjectService, SubjectService>();
+builder.Services.AddScoped<IClassSessionService, ClassSessionService>();
+builder.Services.AddScoped<DbSeeder>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -42,6 +47,15 @@ using (var scope = app.Services.CreateScope())
 {
     AppDbContext context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     context.Database.Migrate();
+
+    DbSeeder seeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
+    await seeder.SeedRolesAsync();
+
+    // Konta ze wspólnym hasłem testowym tylko lokalnie
+    if (app.Environment.IsDevelopment())
+    {
+        await seeder.SeedTestDataAsync();
+    }
 }
 
 if (!app.Environment.IsDevelopment())
