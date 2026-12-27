@@ -42,6 +42,13 @@ namespace ELearning.Services
             return await _context.Subjects.FirstOrDefaultAsync(s => s.Id == id);
         }
 
+        public async Task<Subject?> GetWithSessionsAsync(Guid id)
+        {
+            return await _context.Subjects
+                .Include(s => s.ClassSessions.OrderBy(c => c.Date).ThenBy(c => c.Title))
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
+
         public async Task<bool> CanEditAsync(Guid subjectId, string userId, bool isAdmin)
         {
             if (isAdmin)

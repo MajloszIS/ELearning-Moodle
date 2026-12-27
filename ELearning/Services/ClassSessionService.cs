@@ -14,35 +14,6 @@ namespace ELearning.Services
             _context = context;
         }
 
-        public async Task<List<ClassSession>> GetAllAsync()
-        {
-            return await _context.ClassSessions
-                .Include(c => c.Subject)
-                .OrderBy(c => c.Date)
-                .ThenBy(c => c.Title)
-                .ToListAsync();
-        }
-
-        public async Task<List<ClassSession>> GetByTeacherAsync(string userId)
-        {
-            return await _context.ClassSessions
-                .Include(c => c.Subject)
-                .Where(c => c.Subject!.Teachers.Any(t => t.UserId == userId))
-                .OrderBy(c => c.Date)
-                .ThenBy(c => c.Title)
-                .ToListAsync();
-        }
-
-        public async Task<List<ClassSession>> GetByStudentAsync(string userId)
-        {
-            return await _context.ClassSessions
-                .Include(c => c.Subject)
-                .Where(c => c.Subject!.Students.Any(st => st.UserId == userId))
-                .OrderBy(c => c.Date)
-                .ThenBy(c => c.Title)
-                .ToListAsync();
-        }
-
         public async Task<ClassSession?> GetByIdAsync(Guid id)
         {
             return await _context.ClassSessions
@@ -57,7 +28,7 @@ namespace ELearning.Services
                 Title = dto.Title,
                 Description = dto.Description,
                 Date = dto.Date,
-                SubjectId = dto.SubjectId!.Value
+                SubjectId = dto.SubjectId
             };
 
             _context.ClassSessions.Add(session);
@@ -70,7 +41,6 @@ namespace ELearning.Services
             session.Title = dto.Title;
             session.Description = dto.Description;
             session.Date = dto.Date;
-            session.SubjectId = dto.SubjectId!.Value;
             await _context.SaveChangesAsync();
         }
 

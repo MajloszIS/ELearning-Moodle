@@ -9,6 +9,7 @@ namespace ELearning.Services
         Task<List<Subject>> GetByTeacherAsync(string userId);
         Task<List<Subject>> GetByStudentAsync(string userId);
         Task<Subject?> GetByIdAsync(Guid id);
+        Task<Subject?> GetWithSessionsAsync(Guid id);
 
         // Admin: każdy przedmiot, nauczyciel: tylko swój
         Task<bool> CanEditAsync(Guid subjectId, string userId, bool isAdmin);

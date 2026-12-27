@@ -3,7 +3,6 @@ using ELearning.Models;
 using ELearning.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ELearning.Controllers
 {
@@ -18,27 +17,6 @@ namespace ELearning.Controllers
             _classSessionService = classSessionService;
         }
 
-        // GET: /ClassSessions
-        public async Task<IActionResult> Index()
-        {
-            List<ClassSession> sessions;
-
-            if (IsAdmin)
-            {
-                sessions = await _classSessionService.GetAllAsync();
-            }
-            else if (IsTeacher)
-            {
-                sessions = await _classSessionService.GetByTeacherAsync(UserId);
-            }
-            else
-            {
-                sessions = await _classSessionService.GetByStudentAsync(UserId);
-            }
-
-            return View(sessions);
-        }
-
         // GET: /ClassSessions/Details/{id}
         public async Task<IActionResult> Details(Guid id)
         {
@@ -51,12 +29,18 @@ namespace ELearning.Controllers
             return View(session);
         }
 
-        // GET: /ClassSessions/Create
+        // GET: /ClassSessions/Create?subjectId={id}
         [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Teacher)]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(Guid subjectId)
         {
-            await PopulateSubjectsAsync();
-            return View(new ClassSessionDto());
+            Subject? subject = await _subjectService.GetByIdAsync(subjectId);
+            if (subject == null || !await _subjectService.CanEditAsync(subjectId, UserId, IsAdmin))
+            {
+                return NotFound();
+            }
+
+            ViewBag.SubjectName = subject.Name;
+            return View(new ClassSessionDto { SubjectId = subjectId });
         }
 
         // POST: /ClassSessions/Create
@@ -65,18 +49,22 @@ namespace ELearning.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ClassSessionDto dto)
         {
-            await ValidateSubjectAsync(dto);
+            Subject? subject = await _subjectService.GetByIdAsync(dto.SubjectId);
+            if (subject == null || !await _subjectService.CanEditAsync(dto.SubjectId, UserId, IsAdmin))
+            {
+                return NotFound();
+            }
 
             if (!ModelState.IsValid)
             {
-                await PopulateSubjectsAsync(dto.SubjectId);
+                ViewBag.SubjectName = subject.Name;
                 return View(dto);
             }
 
             await _classSessionService.CreateAsync(dto);
 
             TempData["Success"] = "Dodano zajęcia.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Details", "Subjects", new { id = dto.SubjectId });
         }
 
         // GET: /ClassSessions/Edit/{id}
@@ -98,7 +86,7 @@ namespace ELearning.Controllers
                 SubjectId = session.SubjectId
             };
 
-            await PopulateSubjectsAsync(dto.SubjectId);
+            ViewBag.SubjectName = session.Subject?.Name;
             return View(dto);
         }
 
@@ -114,12 +102,10 @@ namespace ELearning.Controllers
                 return NotFound();
             }
 
-            await ValidateSubjectAsync(dto);
-
             if (!ModelState.IsValid)
             {
                 dto.Id = id;
-                await PopulateSubjectsAsync(dto.SubjectId);
+                ViewBag.SubjectName = session.Subject?.Name;
                 return View(dto);
             }
 
@@ -157,39 +143,7 @@ namespace ELearning.Controllers
             await _classSessionService.DeleteAsync(id);
 
             TempData["Success"] = "Usunięto zajęcia.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        // Przedmiot z formularza musi istnieć i należeć do zalogowanego nauczyciela
-        private async Task ValidateSubjectAsync(ClassSessionDto dto)
-        {
-            if (!dto.SubjectId.HasValue)
-            {
-                return;
-            }
-
-            Subject? subject = await _subjectService.GetByIdAsync(dto.SubjectId.Value);
-            if (subject == null || !await _subjectService.CanEditAsync(subject.Id, UserId, IsAdmin))
-            {
-                ModelState.AddModelError(nameof(dto.SubjectId), "Wybrany przedmiot nie istnieje");
-            }
-        }
-
-        private async Task PopulateSubjectsAsync(Guid? selectedSubjectId = null)
-        {
-            // Formularz zajęć otwiera tylko admin albo nauczyciel
-            List<Subject> subjects = IsAdmin
-                ? await _subjectService.GetAllAsync()
-                : await _subjectService.GetByTeacherAsync(UserId);
-
-            var options = subjects.Select(s => new
-            {
-                s.Id,
-                Display = string.IsNullOrEmpty(s.Code) ? s.Name : s.Name + " - " + s.Code
-            });
-
-            ViewBag.Subjects = new SelectList(options, "Id", "Display", selectedSubjectId);
-            ViewBag.HasSubjects = subjects.Count > 0;
+            return RedirectToAction("Details", "Subjects", new { id = session.SubjectId });
         }
     }
 }

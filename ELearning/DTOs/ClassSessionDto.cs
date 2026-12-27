@@ -20,8 +20,6 @@ namespace ELearning.DTOs
         [Display(Name = "Data zajęć")]
         public DateTime? Date { get; set; }
 
-        [Required(ErrorMessage = "Wybierz przedmiot")]
-        [Display(Name = "Przedmiot")]
-        public Guid? SubjectId { get; set; }
+        public Guid SubjectId { get; set; }
     }
 }

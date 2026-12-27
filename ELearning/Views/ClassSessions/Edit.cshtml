@@ -3,21 +3,14 @@
     ViewData["Title"] = "Edycja zajęć";
 }
 
-<h1 class="h3 mb-4">Edycja zajęć</h1>
+<h1 class="h3 mb-1">Edycja zajęć</h1>
+<p class="text-muted mb-4">Przedmiot: @ViewBag.SubjectName</p>
 
 <div class="row">
     <div class="col-lg-8">
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
-
-            <div class="mb-3">
-                <label asp-for="SubjectId" class="form-label"></label>
-                <select asp-for="SubjectId" asp-items="@(ViewBag.Subjects as SelectList)" class="form-select">
-                    <option value="">-- Wybierz przedmiot --</option>
-                </select>
-                <span asp-validation-for="SubjectId" class="text-danger small"></span>
-            </div>
 
             <div class="mb-3">
                 <label asp-for="Title" class="form-label"></label>

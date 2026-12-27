@@ -3,27 +3,15 @@
     ViewData["Title"] = "Nowe zajęcia";
 }
 
-<h1 class="h3 mb-4">Nowe zajęcia</h1>
-
-@if (ViewBag.HasSubjects is not true)
-{
-    <div class="alert alert-warning">
-        W bazie nie ma jeszcze żadnych przedmiotów. Dodaj najpierw co najmniej jeden przedmiot, aby móc przypisać do niego zajęcia.
-    </div>
-}
+<h1 class="h3 mb-1">Nowe zajęcia</h1>
+<p class="text-muted mb-4">Przedmiot: @ViewBag.SubjectName</p>
 
 <div class="row">
     <div class="col-lg-8">
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="SubjectId" class="form-label"></label>
-                <select asp-for="SubjectId" asp-items="@(ViewBag.Subjects as SelectList)" class="form-select">
-                    <option value="">-- Wybierz przedmiot --</option>
-                </select>
-                <span asp-validation-for="SubjectId" class="text-danger small"></span>
-            </div>
+            <input type="hidden" asp-for="SubjectId" />
 
             <div class="mb-3">
                 <label asp-for="Title" class="form-label"></label>
@@ -44,7 +32,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary">Dodaj</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+            <a asp-controller="Subjects" asp-action="Details" asp-route-id="@Model.SubjectId" class="btn btn-outline-secondary">Anuluj</a>
         </form>
     </div>
 </div>

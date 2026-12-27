@@ -40,4 +40,4 @@
     @Html.DisplayNameFor(m => m.Date): @(Model.Date.HasValue ? Model.Date.Value.ToString("dd.MM.yyyy") : "Nie określono")
 </p>
 
-<a asp-action="Index" class="btn btn-outline-secondary">Wróć do listy zajęć</a>
+<a asp-controller="Subjects" asp-action="Details" asp-route-id="@Model.SubjectId" class="btn btn-outline-secondary">Wróć do przedmiotu</a>

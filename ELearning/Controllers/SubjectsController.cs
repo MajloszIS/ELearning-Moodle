@@ -39,7 +39,7 @@ namespace ELearning.Controllers
         // GET: /Subjects/Details/{id}
         public async Task<IActionResult> Details(Guid id)
         {
-            Subject? subject = await _subjectService.GetByIdAsync(id);
+            Subject? subject = await _subjectService.GetWithSessionsAsync(id);
             if (subject == null || !await _subjectService.CanViewAsync(id, UserId, IsAdmin))
             {
                 return NotFound();
