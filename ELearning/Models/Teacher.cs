@@ -15,5 +15,9 @@ namespace ELearning.Models
         public ApplicationUser? User { get; set; }
 
         public ICollection<Subject> Subjects { get; set; } = new List<Subject>();
+
+        public ICollection<Student> Students { get; set; } = new List<Student>();
+
+        public ICollection<StudentGroup> StudentGroups { get; set; } = new List<StudentGroup>();
     }
 }

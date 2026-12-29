@@ -28,6 +28,6 @@ namespace ELearning.Models
 
         public ICollection<Teacher> Teachers { get; set; } = new List<Teacher>();
 
-        public ICollection<Student> Students { get; set; } = new List<Student>();
+        public ICollection<StudentGroup> StudentGroups { get; set; } = new List<StudentGroup>();
     }
 }

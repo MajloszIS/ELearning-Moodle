@@ -14,7 +14,7 @@ namespace ELearning.Services
         // Admin: każdy przedmiot, nauczyciel: tylko swój
         Task<bool> CanEditAsync(Guid subjectId, string userId, bool isAdmin);
 
-        // Jak wyżej, a dodatkowo student zapisany na przedmiot
+        // Jak wyżej, a dodatkowo student należący do grupy z dostępem do przedmiotu
         Task<bool> CanViewAsync(Guid subjectId, string userId, bool isAdmin);
 
         // false, gdy konto nie ma profilu nauczyciela

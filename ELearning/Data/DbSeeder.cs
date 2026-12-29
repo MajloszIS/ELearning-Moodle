@@ -56,55 +56,111 @@ namespace ELearning.Data
             Student zielinska = await EnsureStudentAsync("zielinska@elearning.pl", "Maria", "Zielińska", "100002", password);
             Student lewandowski = await EnsureStudentAsync("lewandowski@elearning.pl", "Tomasz", "Lewandowski", "100003", password);
 
-            // Przykładowe przedmioty tylko wtedy, gdy żaden przedmiot nie ma jeszcze nauczyciela
-            if (await _context.Subjects.AnyAsync(s => s.Teachers.Any()))
+            // Przypisanie przykładowych studentów do nauczycieli, jeśli relacja jest jeszcze pusta
+            if (!await _context.Teachers.AnyAsync(t => t.Students.Any()))
             {
-                return;
+                nowak.Students.Add(kowalski);
+                nowak.Students.Add(zielinska);
+
+                wisniewska.Students.Add(zielinska);
+                wisniewska.Students.Add(lewandowski);
+
+                await _context.SaveChangesAsync();
             }
 
-            _context.Subjects.AddRange(
-                new Subject
-                {
-                    Name = "Aplikacje webowe w ASP MVC",
-                    Code = "AW-MVC",
-                    Description = "Tworzenie aplikacji webowych w ASP.NET Core MVC z bazą danych i systemem kont.",
-                    Teachers = { nowak },
-                    Students = { kowalski, zielinska },
-                    ClassSessions =
+            // Przykładowe przedmioty tylko wtedy, gdy żaden przedmiot nie ma jeszcze nauczyciela
+            if (!await _context.Subjects.AnyAsync(s => s.Teachers.Any()))
+            {
+                _context.Subjects.AddRange(
+                    new Subject
                     {
-                        new ClassSession { Title = "Wprowadzenie do MVC", Description = "Kontrolery, widoki, modele i routing.", Date = new DateTime(2026, 10, 5) },
-                        new ClassSession { Title = "Formularze i walidacja", Description = "Tag helpery, DataAnnotations, ModelState.", Date = new DateTime(2026, 10, 12) },
-                        new ClassSession { Title = "Entity Framework Core", Description = "DbContext, migracje i relacje.", Date = new DateTime(2026, 10, 19) }
-                    }
-                },
-                new Subject
-                {
-                    Name = "Bazy danych",
-                    Code = "BD",
-                    Description = "Projektowanie relacyjnych baz danych i język SQL.",
-                    Teachers = { nowak },
-                    Students = { kowalski },
-                    ClassSessions =
+                        Name = "Aplikacje webowe w ASP MVC",
+                        Code = "AW-MVC",
+                        Description = "Tworzenie aplikacji webowych w ASP.NET Core MVC z bazą danych i systemem kont.",
+                        Teachers = { nowak },
+                        ClassSessions =
+                        {
+                            new ClassSession { Title = "Wprowadzenie do MVC", Description = "Kontrolery, widoki, modele i routing.", Date = new DateTime(2026, 10, 5) },
+                            new ClassSession { Title = "Formularze i walidacja", Description = "Tag helpery, DataAnnotations, ModelState.", Date = new DateTime(2026, 10, 12) },
+                            new ClassSession { Title = "Entity Framework Core", Description = "DbContext, migracje i relacje.", Date = new DateTime(2026, 10, 19) }
+                        }
+                    },
+                    new Subject
                     {
-                        new ClassSession { Title = "Model relacyjny", Description = "Tabele, klucze i normalizacja.", Date = new DateTime(2026, 10, 7) },
-                        new ClassSession { Title = "Zapytania SELECT", Description = "Złączenia, grupowanie i podzapytania.", Date = new DateTime(2026, 10, 14) }
-                    }
-                },
-                new Subject
-                {
-                    Name = "Algorytmy i struktury danych",
-                    Code = "AISD",
-                    Description = "Złożoność obliczeniowa, sortowanie, drzewa i grafy.",
-                    Teachers = { wisniewska },
-                    Students = { zielinska, lewandowski },
-                    ClassSessions =
+                        Name = "Bazy danych",
+                        Code = "BD",
+                        Description = "Projektowanie relacyjnych baz danych i język SQL.",
+                        Teachers = { nowak },
+                        ClassSessions =
+                        {
+                            new ClassSession { Title = "Model relacyjny", Description = "Tabele, klucze i normalizacja.", Date = new DateTime(2026, 10, 7) },
+                            new ClassSession { Title = "Zapytania SELECT", Description = "Złączenia, grupowanie i podzapytania.", Date = new DateTime(2026, 10, 14) }
+                        }
+                    },
+                    new Subject
                     {
-                        new ClassSession { Title = "Złożoność obliczeniowa", Description = "Notacja O i analiza algorytmów.", Date = new DateTime(2026, 10, 6) },
-                        new ClassSession { Title = "Algorytmy sortowania", Description = "Quicksort, mergesort i heapsort.", Date = new DateTime(2026, 10, 13) }
-                    }
-                });
+                        Name = "Algorytmy i struktury danych",
+                        Code = "AISD",
+                        Description = "Złożoność obliczeniowa, sortowanie, drzewa i grafy.",
+                        Teachers = { wisniewska },
+                        ClassSessions =
+                        {
+                            new ClassSession { Title = "Złożoność obliczeniowa", Description = "Notacja O i analiza algorytmów.", Date = new DateTime(2026, 10, 6) },
+                            new ClassSession { Title = "Algorytmy sortowania", Description = "Quicksort, mergesort i heapsort.", Date = new DateTime(2026, 10, 13) }
+                        }
+                    });
 
-            await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
+            }
+
+            // Przykładowe grupy studentów i ich dostęp do przedmiotów
+            if (!await _context.StudentGroups.AnyAsync())
+            {
+                StudentGroup ps1 = new StudentGroup
+                {
+                    Name = "PS-1",
+                    Description = "Grupa pracowni specjalistycznej 1",
+                    TeacherId = nowak.Id,
+                    Students = { kowalski, zielinska }
+                };
+
+                StudentGroup bd1 = new StudentGroup
+                {
+                    Name = "BD-1",
+                    Description = "Grupa laboratoryjna z baz danych",
+                    TeacherId = nowak.Id,
+                    Students = { kowalski }
+                };
+
+                StudentGroup aisd1 = new StudentGroup
+                {
+                    Name = "AISD-1",
+                    Description = "Grupa ćwiczeniowa z algorytmów",
+                    TeacherId = wisniewska.Id,
+                    Students = { zielinska, lewandowski }
+                };
+
+                Subject? awMvc = await _context.Subjects.FirstOrDefaultAsync(s => s.Code == "AW-MVC");
+                if (awMvc != null)
+                {
+                    ps1.Subjects.Add(awMvc);
+                }
+
+                Subject? bd = await _context.Subjects.FirstOrDefaultAsync(s => s.Code == "BD");
+                if (bd != null)
+                {
+                    bd1.Subjects.Add(bd);
+                }
+
+                Subject? aisd = await _context.Subjects.FirstOrDefaultAsync(s => s.Code == "AISD");
+                if (aisd != null)
+                {
+                    aisd1.Subjects.Add(aisd);
+                }
+
+                _context.StudentGroups.AddRange(ps1, bd1, aisd1);
+                await _context.SaveChangesAsync();
+            }
         }
 
         private async Task<ApplicationUser> EnsureUserAsync(string email, string firstName, string lastName, string role, string password)

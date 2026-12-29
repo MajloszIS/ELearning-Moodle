@@ -15,6 +15,7 @@ namespace ELearning.Data
         public DbSet<ClassSession> ClassSessions { get; set; }
         public DbSet<Teacher> Teachers { get; set; }
         public DbSet<Student> Students { get; set; }
+        public DbSet<StudentGroup> StudentGroups { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -46,9 +47,43 @@ namespace ELearning.Data
                 .UsingEntity(j => j.ToTable("SubjectTeachers"));
 
             builder.Entity<Subject>()
-                .HasMany(s => s.Students)
-                .WithMany(st => st.Subjects)
-                .UsingEntity(j => j.ToTable("SubjectStudents"));
+                .HasMany(s => s.StudentGroups)
+                .WithMany(g => g.Subjects)
+                .UsingEntity(j => j.ToTable("SubjectGroups"));
+
+            builder.Entity<StudentGroup>()
+                .HasOne(g => g.Teacher)
+                .WithMany(t => t.StudentGroups)
+                .HasForeignKey(g => g.TeacherId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<StudentGroup>()
+                .HasIndex(g => new { g.TeacherId, g.Name })
+                .IsUnique();
+
+            builder.Entity<StudentGroup>()
+                .HasMany(g => g.Students)
+                .WithMany(st => st.StudentGroups)
+                .UsingEntity(j => j.ToTable("StudentGroupStudents"));
+
+            builder.Entity<Teacher>()
+                .HasMany(t => t.Students)
+                .WithMany(st => st.Teachers)
+                .UsingEntity<Dictionary<string, object>>(
+                    "TeacherStudents",
+                    j => j.HasOne<Student>()
+                        .WithMany()
+                        .HasForeignKey("StudentsId")
+                        .OnDelete(DeleteBehavior.Cascade),
+                    j => j.HasOne<Teacher>()
+                        .WithMany()
+                        .HasForeignKey("TeachersId")
+                        .OnDelete(DeleteBehavior.Restrict),
+                    j =>
+                    {
+                        j.HasKey("TeachersId", "StudentsId");
+                        j.ToTable("TeacherStudents");
+                    });
         }
     }
 }

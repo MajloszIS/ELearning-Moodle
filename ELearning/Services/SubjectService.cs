@@ -32,7 +32,7 @@ namespace ELearning.Services
         public async Task<List<Subject>> GetByStudentAsync(string userId)
         {
             return await _context.Subjects
-                .Where(s => s.Students.Any(st => st.UserId == userId))
+                .Where(s => s.StudentGroups.Any(g => g.Students.Any(st => st.UserId == userId)))
                 .OrderBy(s => s.Name)
                 .ToListAsync();
         }
@@ -68,7 +68,7 @@ namespace ELearning.Services
             }
 
             return await _context.Subjects
-                .AnyAsync(s => s.Id == subjectId && s.Students.Any(st => st.UserId == userId));
+                .AnyAsync(s => s.Id == subjectId && s.StudentGroups.Any(g => g.Students.Any(st => st.UserId == userId)));
         }
 
         public async Task<bool> CreateAsync(SubjectDto dto, string teacherUserId)

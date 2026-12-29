@@ -153,6 +153,35 @@ namespace ELearning.Migrations
                     b.ToTable("Students");
                 });
 
+            modelBuilder.Entity("ELearning.Models.StudentGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("StudentGroups");
+                });
+
             modelBuilder.Entity("ELearning.Models.Subject", b =>
                 {
                     b.Property<Guid>("Id")
@@ -335,19 +364,34 @@ namespace ELearning.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("StudentSubject", b =>
+            modelBuilder.Entity("StudentGroupSubject", b =>
                 {
-                    b.Property<Guid>("StudentsId")
+                    b.Property<Guid>("StudentGroupsId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("SubjectsId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("StudentsId", "SubjectsId");
+                    b.HasKey("StudentGroupsId", "SubjectsId");
 
                     b.HasIndex("SubjectsId");
 
-                    b.ToTable("SubjectStudents", (string)null);
+                    b.ToTable("SubjectGroups", (string)null);
+                });
+
+            modelBuilder.Entity("StudentStudentGroup", b =>
+                {
+                    b.Property<Guid>("StudentGroupsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("StudentGroupsId", "StudentsId");
+
+                    b.HasIndex("StudentsId");
+
+                    b.ToTable("StudentGroupStudents", (string)null);
                 });
 
             modelBuilder.Entity("SubjectTeacher", b =>
@@ -363,6 +407,21 @@ namespace ELearning.Migrations
                     b.HasIndex("TeachersId");
 
                     b.ToTable("SubjectTeachers", (string)null);
+                });
+
+            modelBuilder.Entity("TeacherStudents", b =>
+                {
+                    b.Property<Guid>("TeachersId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TeachersId", "StudentsId");
+
+                    b.HasIndex("StudentsId");
+
+                    b.ToTable("TeacherStudents", (string)null);
                 });
 
             modelBuilder.Entity("ELearning.Models.ClassSession", b =>
@@ -385,6 +444,17 @@ namespace ELearning.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ELearning.Models.StudentGroup", b =>
+                {
+                    b.HasOne("ELearning.Models.Teacher", "Teacher")
+                        .WithMany("StudentGroups")
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Teacher");
                 });
 
             modelBuilder.Entity("ELearning.Models.Teacher", b =>
@@ -449,17 +519,32 @@ namespace ELearning.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("StudentSubject", b =>
+            modelBuilder.Entity("StudentGroupSubject", b =>
                 {
-                    b.HasOne("ELearning.Models.Student", null)
+                    b.HasOne("ELearning.Models.StudentGroup", null)
                         .WithMany()
-                        .HasForeignKey("StudentsId")
+                        .HasForeignKey("StudentGroupsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ELearning.Models.Subject", null)
                         .WithMany()
                         .HasForeignKey("SubjectsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("StudentStudentGroup", b =>
+                {
+                    b.HasOne("ELearning.Models.StudentGroup", null)
+                        .WithMany()
+                        .HasForeignKey("StudentGroupsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ELearning.Models.Student", null)
+                        .WithMany()
+                        .HasForeignKey("StudentsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -479,6 +564,21 @@ namespace ELearning.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TeacherStudents", b =>
+                {
+                    b.HasOne("ELearning.Models.Student", null)
+                        .WithMany()
+                        .HasForeignKey("StudentsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ELearning.Models.Teacher", null)
+                        .WithMany()
+                        .HasForeignKey("TeachersId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ELearning.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Student");
@@ -489,6 +589,11 @@ namespace ELearning.Migrations
             modelBuilder.Entity("ELearning.Models.Subject", b =>
                 {
                     b.Navigation("ClassSessions");
+                });
+
+            modelBuilder.Entity("ELearning.Models.Teacher", b =>
+                {
+                    b.Navigation("StudentGroups");
                 });
 #pragma warning restore 612, 618
         }
