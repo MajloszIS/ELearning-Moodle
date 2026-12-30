@@ -1,0 +1,28 @@
+@model StudentAssignDto
+@{
+    ViewData["Title"] = "Przypisz istniejącego studenta";
+}
+
+<h1 class="h3 mb-2">Przypisz istniejącego studenta</h1>
+<p class="text-muted mb-4">Podaj numer albumu lub adres e-mail studenta, który ma już konto w systemie, aby dodać go do swojej listy.</p>
+
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="Assign" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Identifier" class="form-label"></label>
+                <input asp-for="Identifier" class="form-control" placeholder="np. 100003 lub lewandowski@elearning.pl" />
+                <span asp-validation-for="Identifier" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Przypisz</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

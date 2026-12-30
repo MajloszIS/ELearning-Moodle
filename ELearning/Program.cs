@@ -37,6 +37,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<ISubjectService, SubjectService>();
 builder.Services.AddScoped<IClassSessionService, ClassSessionService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<DbSeeder>();
 
 builder.Services.AddControllersWithViews();

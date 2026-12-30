@@ -1,0 +1,72 @@
+@model Student
+@{
+    string fullName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
+    ViewData["Title"] = string.IsNullOrEmpty(fullName) ? "Szczegóły studenta" : fullName;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">@fullName</h1>
+        <span class="badge text-bg-secondary">Nr albumu: @Model.AlbumNumber</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edytuj</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Usuń</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Imię</dt>
+            <dd class="col-sm-9">@Model.User?.FirstName</dd>
+
+            <dt class="col-sm-3">Nazwisko</dt>
+            <dd class="col-sm-9">@Model.User?.LastName</dd>
+
+            <dt class="col-sm-3">E-mail</dt>
+            <dd class="col-sm-9">@Model.User?.Email</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.AlbumNumber)</dt>
+            <dd class="col-sm-9">@Model.AlbumNumber</dd>
+
+            <dt class="col-sm-3">Data rejestracji</dt>
+            <dd class="col-sm-9 mb-0">@Model.User?.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Grupy studenta</h2>
+
+@if (Model.StudentGroups.Count == 0)
+{
+    <div class="alert alert-info">Ten student nie należy jeszcze do żadnej grupy.</div>
+}
+else
+{
+    <div class="list-group mb-4">
+        @foreach (var group in Model.StudentGroups)
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">@group.Name</span>
+                    <small class="text-muted">Przedmioty: @group.Subjects.Count</small>
+                </div>
+                @if (!string.IsNullOrEmpty(group.Description))
+                {
+                    <div class="text-muted small">@group.Description</div>
+                }
+            </div>
+        }
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Wróć do listy studentów</a>

@@ -1,0 +1,25 @@
+@model Student
+@{
+    ViewData["Title"] = "Usuwanie studenta";
+    string fullName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
+}
+
+<h1 class="h3 mb-3">Usuwanie studenta</h1>
+
+<div class="alert alert-warning">
+    Czy na pewno chcesz usunąć studenta <strong>@fullName</strong>? Tej operacji nie można cofnąć.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Imię i nazwisko</dt>
+    <dd class="col-sm-9">@fullName</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.AlbumNumber)</dt>
+    <dd class="col-sm-9">@Model.AlbumNumber</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.User?.Email</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+</form>
