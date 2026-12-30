@@ -39,10 +39,26 @@ Wymagane: .NET 10 SDK i Docker Desktop.
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=ELearning;User Id=sa;Password=<DB_PASSWORD>;TrustServerCertificate=True;MultipleActiveResultSets=true"
    ```
 
-4. Uruchom aplikację w Visual Studio (F5) albo w terminalu:
+4. Ustaw hasło kont testowych (min. 6 znaków, wielka litera i cyfra):
+
+   ```bash
+   dotnet user-secrets set "TestAccounts:Password" "<hasło>"
+   ```
+
+5. Uruchom aplikację w Visual Studio (F5) albo w terminalu:
 
    ```bash
    dotnet run --project ELearning
    ```
 
-Przy starcie aplikacja sama tworzy tabele (migracje). Baza jest pusta — role, konta i przedmioty trzeba dodać samodzielnie.
+Przy starcie aplikacja sama tworzy tabele (migracje). W środowisku Development dodaje też role, konta testowe oraz przykładowe przedmioty i zajęcia.
+
+## Konta testowe
+
+Wszystkie nowo utworzone konta mają hasło z `TestAccounts:Password`. Istniejącym kontom seeder nie zmienia hasła.
+
+| Rola | E-mail |
+|---|---|
+| Administrator | `admin@elearning.pl` |
+| Nauczyciel | `nowak@elearning.pl`, `wisniewska@elearning.pl` |
+| Student | `kowalski@elearning.pl`, `zielinska@elearning.pl`, `lewandowski@elearning.pl` |

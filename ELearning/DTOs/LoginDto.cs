@@ -2,8 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ELearning.DTOs
 {
-    // DTO (Data Transfer Object) — dane przesyłane z formularza logowania do kontrolera.
-    // Nie jest encją: nie ma tabeli w bazie.
     public class LoginDto
     {
         [Required(ErrorMessage = "Podaj adres e-mail")]

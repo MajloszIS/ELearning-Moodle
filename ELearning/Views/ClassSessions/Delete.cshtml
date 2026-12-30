@@ -1,0 +1,24 @@
+﻿@model ClassSession
+@{
+    ViewData["Title"] = "Usuwanie zajęć";
+}
+
+<h1 class="h3 mb-3">Usuwanie zajęć</h1>
+
+<div class="alert alert-warning">
+    Czy na pewno chcesz usunąć zajęcia <strong>@Model.Title</strong>? Tej operacji nie można cofnąć.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SubjectId)</dt>
+    <dd class="col-sm-9">@(Model.Subject?.Name ?? "—")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Date)</dt>
+    <dd class="col-sm-9">@(Model.Date.HasValue ? Model.Date.Value.ToString("dd.MM.yyyy") : "—")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Description)</dt>
+    <dd class="col-sm-9">@(Model.Description ?? "—")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Anuluj</a>
+</form>

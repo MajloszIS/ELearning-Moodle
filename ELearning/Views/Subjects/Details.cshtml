@@ -1,6 +1,7 @@
 @model Subject
 @{
     ViewData["Title"] = Model.Name;
+    bool canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Teacher);
 }
 
 @if (TempData["Success"] != null)
@@ -20,8 +21,11 @@
         }
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edytuj</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Usuń</a>
+        @if (canManage)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edytuj</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Usuń</a>
+        }
     </div>
 </div>
 
@@ -31,6 +35,37 @@
         <p class="mb-0" style="white-space: pre-line">@(Model.Description ?? "Brak opisu.")</p>
     </div>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2 class="h4 mb-0">Zajęcia</h2>
+    @if (canManage)
+    {
+        <a asp-controller="ClassSessions" asp-action="Create" asp-route-subjectId="@Model.Id" class="btn btn-sm btn-primary">+ Dodaj zajęcia</a>
+    }
+</div>
+
+@if (Model.ClassSessions.Count == 0)
+{
+    <div class="alert alert-info">Ten przedmiot nie ma jeszcze zajęć.</div>
+}
+else
+{
+    <div class="list-group mb-4">
+        @foreach (var session in Model.ClassSessions)
+        {
+            <a asp-controller="ClassSessions" asp-action="Details" asp-route-id="@session.Id" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-semibold">@session.Title</span>
+                    <small class="text-muted text-nowrap ms-3">@session.Date?.ToString("dd.MM.yyyy")</small>
+                </div>
+                @if (!string.IsNullOrEmpty(session.Description))
+                {
+                    <div class="text-muted small text-truncate">@session.Description</div>
+                }
+            </a>
+        }
+    </div>
+}
 
 <p class="text-muted small">@Html.DisplayNameFor(m => m.CreatedAt): @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
 
